@@ -1,12 +1,17 @@
 (() => {
 const $ = i => document.getElementById(i), all = (s, r = document) => [...r.querySelectorAll(s)];
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, ease = calm ? 'auto' : 'smooth';
+/* motion: small effects play for everyone; big ones respect the device; the footer button stops all of it */
+const less = matchMedia('(prefers-reduced-motion:reduce)').matches; let calm = false;
+try { calm = localStorage.getItem('u2me-still') === '1'; } catch {}
+const ease = () => calm || less ? 'auto' : 'smooth';
+const still = on => { calm = on; document.documentElement.toggleAttribute('data-still', on); $('motion').textContent = on ? 'Play animations' : 'Pause animations'; };
+still(calm); $('motion').onclick = () => { still(!calm); try { localStorage.setItem('u2me-still', calm ? '1' : '0'); } catch {} };
 
 /* light and dark */
 const root = document.documentElement;
 const setMode = m => { root.dataset.mode = m; $('mode').setAttribute('aria-checked', m === 'dark'); document.querySelector('[name=theme-color]').content = m === 'dark' ? '#0a1420' : '#e9e216'; };
 setMode(root.dataset.mode);
-$('mode').onclick = () => { const m = root.dataset.mode === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('u2me-mode', m); } catch {} document.startViewTransition && !calm ? document.startViewTransition(() => setMode(m)) : setMode(m); };
+$('mode').onclick = () => { const m = root.dataset.mode === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('u2me-mode', m); } catch {} document.startViewTransition && !calm && !less ? document.startViewTransition(() => setMode(m)) : setMode(m); };
 
 /* phone menu */
 const menu = on => { $('nav').classList.toggle('on', on); $('burger').setAttribute('aria-expanded', on); $('burger').setAttribute('aria-label', on ? 'Close menu' : 'Menu'); head.classList.toggle('open', on); document.body.style.overflow = on ? 'hidden' : ''; };
@@ -66,7 +71,7 @@ toy.addEventListener('pointermove', e => { if (grip !== null) setWrist(cmAt(e) +
 toy.addEventListener('pointerup', () => grip = null); toy.addEventListener('pointercancel', () => grip = null);
 
 /* wristband cards tilt towards the pointer */
-if (matchMedia('(hover:hover)').matches && !calm) for (const c of all('.card')) { c.onpointermove = e => { const r = c.getBoundingClientRect(); c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 9 + 'deg'); c.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -7 + 'deg'); }; c.onpointerleave = () => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); }; }
+if (matchMedia('(hover:hover)').matches) for (const c of all('.card')) { c.onpointermove = e => { if (calm) return; const r = c.getBoundingClientRect(); c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 9 + 'deg'); c.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -7 + 'deg'); }; c.onpointerleave = () => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); }; }
 
 /* cart. PREVIEW: checkout and the contact form are not connected yet. */
 const R = n => 'R ' + n.toFixed(2);
@@ -95,7 +100,7 @@ let cur = 0, scrubbing = false, tick;
 const goal = i => Math.max(0, Math.min(max(), innerWidth <= 760 ? at(i) - film.offsetLeft : at(i) - base()));
 const sync = () => { const x = film.scrollLeft; if (x >= max() - 2) cur = N - 1; else { let m = 1e9; pics.forEach((_, i) => { const d = Math.abs(goal(i) - x); if (d < m - 1) { m = d; cur = i; } }); } $('gn').textContent = `${cur + 1} of ${N}`; if (!scrubbing) $('scrub').value = x / max() * 1000; $('scrub').setAttribute('aria-valuetext', `Photo ${cur + 1} of ${N}`); $('prev').disabled = false; };
 film.addEventListener('scroll', () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(sync); }, { passive: true });
-const step = d => { let i = cur + d; if (d > 0 && film.scrollLeft >= max() - 2) i = 0; if (i < 0) i = N - 1; film.scrollTo({ left: goal(i), behavior: ease }); };
+const step = d => { let i = cur + d; if (d > 0 && film.scrollLeft >= max() - 2) i = 0; if (i < 0) i = N - 1; film.scrollTo({ left: goal(i), behavior: ease() }); };
 $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 film.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !gal.classList.contains('all')) { e.preventDefault(); step(d); } };
 $('scrub').oninput = e => { scrubbing = true; film.style.scrollSnapType = 'none'; film.scrollLeft = e.target.value / 1000 * max(); };
@@ -112,7 +117,7 @@ const count = () => { bi = Math.round(reel.scrollLeft / reel.clientWidth); $('bc
 const open = i => { if (!reel.children.length) reel.innerHTML = pics.map(p => { const m = p.querySelector('img'); return `<img src="${m.getAttribute('src')}" alt="${m.alt}" loading="lazy">`; }).join(''); $('box').showModal(); reel.scrollLeft = i * reel.clientWidth; count(); reel.focus(); };
 pics.forEach((p, i) => p.firstElementChild.addEventListener('click', e => { if (moved) return e.preventDefault(); open(i); }));
 reel.addEventListener('scroll', () => requestAnimationFrame(count), { passive: true });
-const flip = d => reel.scrollTo({ left: ((bi + d + N) % N) * reel.clientWidth, behavior: ease });
+const flip = d => reel.scrollTo({ left: ((bi + d + N) % N) * reel.clientWidth, behavior: ease() });
 $('bp').onclick = () => flip(-1); $('bn').onclick = () => flip(1);
 $('box').onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); flip(d); } };
 $('box').addEventListener('close', () => { if (!gal.classList.contains('all')) film.scrollTo({ left: goal(bi), behavior: 'auto' }); pics[bi].firstElementChild.focus({ preventScroll: true }); });

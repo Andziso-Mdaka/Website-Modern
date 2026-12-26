@@ -64,7 +64,7 @@ dialog{border:0;color:var(--ink);background:var(--bg)}dialog::backdrop{backgroun
 #box .arr{top:auto;bottom:14px}#reel>img{padding:70px 0 84px}#bc{bottom:27px}form{grid-template-columns:1fr}footer{padding-bottom:110px}footer .w{grid-template-columns:1fr}footer .tag,footer small{text-align:left}
 .bar{display:flex;position:fixed;z-index:15;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;padding:8px 8px 8px 22px;border-radius:99px;background:#0b1a2b;color:#fff;text-decoration:none;box-shadow:0 8px 28px rgb(0 0 0/.35),0 0 0 1px rgb(255 255 255/.14);transform:translateY(160%);visibility:hidden;transition:transform .3s,visibility .3s}.bar.on{transform:none;visibility:visible}}
 @media(max-width:350px){.logo .ht{display:none}.mode{width:58px}[data-mode=dark] .mode i{transform:translateX(24px)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after,*::details-content{animation:none!important;transition:none!important}}
+
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 @media(max-width:760px){.gbar{grid-template-columns:1fr 52px 52px}.gbar #prev{grid-area:2/2}.gbar #next{grid-area:2/3}.gbar output{grid-area:2/1}}
 
@@ -123,7 +123,7 @@ footer{padding-top:72px}footer .tag{font-size:clamp(24px,3vw,40px);line-height:1
 .find{gap:22px}.play{margin-inline:-6px}.pick{text-align:center}.shop .lead{margin-inline:auto}.res{min-height:0}.rn{font-size:68px}.measure{grid-template-columns:104px 1fr}.measure img{width:104px}.measure>p{grid-column:1/-1}.ghead .age{position:absolute;right:20px;margin:0;width:92px;height:92px}.gal>.ghead{position:relative}.arr{width:52px;height:52px}.two .sizes label{text-align:center}footer .logo img{height:64px}}
 @media(max-width:374px){.hero .btn{font-size:16px;padding:0 8px}.logo .ht{display:none}}
 @supports(animation-timeline:view()){.story img,.night img{animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 40%}@keyframes grow{from{transform:scale(.86)}}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 
 /* finder on brand blue, so the wristband is yellow like the real one */
 :root{--shop:#0072c6;--shopink:#fff;--shopline:#fff}[data-mode=dark]{--shop:#003c69}
@@ -159,7 +159,7 @@ footer{padding-top:72px}footer .tag{font-size:clamp(24px,3vw,40px);line-height:1
 .flat{animation:flat 3.600s infinite}.deck .sc .flat{transform-origin:50% 100%}@keyframes flat{0%{transform:translateY(-190px);animation-timing-function:ease-in}28%{transform:translateY(0);animation-timing-function:ease-out}38%,78%{transform:scale(1.5,.16)}92%,100%{transform:scale(1.5,.16);opacity:0}}.steam{animation:st 2.600s ease-in-out infinite}@keyframes st{0%,100%{opacity:.25;transform:translateY(5px)}50%{opacity:1;transform:translateY(-4px)}}
 .hb{animation:hbt 1.300s ease-in-out infinite}.deck .end:not([inert]) .la{animation:la .9s var(--spring) both}.deck .end:not([inert]) .lb{animation:lb .9s var(--spring) both}@keyframes la{from{translate:-150px 0}}@keyframes lb{from{translate:150px 0}}@keyframes hbt{0%,100%{scale:1}40%{scale:1.22}}
 @media(max-width:760px){.deck{height:440px}.deck li{padding:26px 26px 28px}.deck .sc{height:250px}.deck h3{font-size:35px}.nope{font-size:32px}}
-@media(prefers-reduced-motion:reduce){.pa{transform:translateX(-90px)}.pb{transform:translateX(90px)}}
+
 /* outlined buttons keep readable text on hover */
 .btn.o{--ff:#fff}[data-mode=dark] .btn.o{--ff:#0a1420}
 @media(max-width:760px){.deck .end h3{font-size:36px}}
@@ -172,3 +172,10 @@ footer{padding-top:72px}footer .tag{font-size:clamp(24px,3vw,40px);line-height:1
 .faq details p{font-size:21px;line-height:1.55;font-weight:500;color:#0b1a2b;padding-right:64px}[data-mode=dark] .faq details p{color:#f2f6fa}.faq summary{font-size:24px}
 .measure p,.pudo,.card ul{font-size:18px}.sizes span,.cbuy small,.cbuy s,.ends{font-size:16px}footer small{font-size:16px}
 @media(max-width:760px){.faq details p{font-size:19px;padding-right:22px}.faq summary{font-size:22px}.measure p,.pudo{font-size:17px}}
+
+/* the words on the 18+ badge keep turning */
+.spin{animation:turn 14s linear infinite!important;animation-timeline:auto!important}@keyframes turn{to{transform:rotate(360deg)}}
+/* If a device asks for less motion, drop the big movements but keep the small playful ones.
+   The footer button (html[data-still]) stops everything. */
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.story img,.night img,.band div,.side[open]{animation:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+html[data-still]{scroll-behavior:auto}html[data-still] *{animation:none!important;transition:none!important}html[data-still] *::before,html[data-still] *::after,html[data-still] *::details-content{animation:none!important;transition:none!important}html[data-still] .pa{transform:translateX(-90px)}html[data-still] .pb{transform:translateX(90px)}
